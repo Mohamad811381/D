@@ -6,7 +6,7 @@ CHAT_ID = str(os.environ["CHAT_ID"])
 PROXY = os.environ.get("PROXY")
 PROXIES = {"http": PROXY, "https": PROXY} if PROXY else None
 
-DEFAULT_CITY_ID = os.environ.get("CITY_ID", "1785481625")   # ← همان CITY_ID قبلی
+DEFAULT_CITY_ID = os.environ.get("CITY_ID", "6")   # ← همان CITY_ID قبلی
 RUN_SECONDS = int(os.environ.get("RUN_SECONDS", "270"))
 SCAN_GAP = 240
 MAX_PER_RUN = 15
