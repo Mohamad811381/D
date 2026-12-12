@@ -24,7 +24,7 @@ jobs:
         with:
           python-version: "3.12"
 
-      - run: pip install -q requests
+      - run: pip install -q requests cryptography
 
       - name: Queue next run
         env:
@@ -35,6 +35,7 @@ jobs:
         env:
           BOT_TOKEN: ${{ secrets.BOT_TOKEN }}
           CHAT_ID: ${{ secrets.CHAT_ID }}
+          STATE_KEY: ${{ secrets.STATE_KEY }}
         run: python divar_bot.py
         continue-on-error: true
 
@@ -43,7 +44,7 @@ jobs:
         run: |
           git config user.name "bot"
           git config user.email "bot@users.noreply.github.com"
-          git add state.json
+          git add -A
           if ! git diff --cached --quiet; then
             git commit -m "update state"
             git pull --rebase -X theirs
