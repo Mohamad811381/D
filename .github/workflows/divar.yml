@@ -24,7 +24,12 @@ jobs:
         with:
           python-version: "3.12"
 
-      - run: pip install requests
+      - run: pip install -q requests
+
+      - name: Queue next run
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run divar.yml --ref ${{ github.ref_name }}
 
       - name: Run bot
         env:
@@ -33,22 +38,14 @@ jobs:
         run: python divar_bot.py
         continue-on-error: true
 
-      - name: Save seen.json
+      - name: Save state
         if: always()
         run: |
           git config user.name "bot"
           git config user.email "bot@users.noreply.github.com"
-          git add seen.json
+          git add state.json
           if ! git diff --cached --quiet; then
-            git commit -m "update seen"
+            git commit -m "update state"
             git pull --rebase -X theirs
             git push
           fi
-
-      - name: Wait and trigger next run
-        if: always()
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          sleep 270
-          gh workflow run divar.yml --ref ${{ github.ref_name }}
