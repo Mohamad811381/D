@@ -2,12 +2,11 @@ name: divar-bot
 
 on:
   schedule:
-    - cron: "*/5 * * * *"
+    - cron: "3-59/5 * * * *"
   workflow_dispatch:
 
 permissions:
   contents: write
-  actions: write
 
 concurrency:
   group: divar-bot
@@ -16,7 +15,7 @@ concurrency:
 jobs:
   run:
     runs-on: ubuntu-latest
-    timeout-minutes: 8
+    timeout-minutes: 3
     steps:
       - uses: actions/checkout@v5
 
@@ -39,12 +38,4 @@ jobs:
           git config user.name "bot"
           git config user.email "bot@users.noreply.github.com"
           git add seen.json
-          git diff --cached --quiet || (git pull --rebase && git commit -m "update seen" && git push) || true
-
-      - name: Wait and trigger next run
-        if: always()
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          sleep 270
-          gh workflow run divar.yml --ref ${{ github.ref_name }}
+          git diff --cached --quiet || (git commit -m "update seen" && git push)
