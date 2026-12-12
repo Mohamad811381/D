@@ -79,12 +79,24 @@ def parse(data):
 
 
 def tg(text):
-      requests.post(
-        f"https://api.telegram.org/bot{BOT_TOKEN}/sendMessage",
-        json={"chat_id": CHAT_ID, "text": text, "disable_web_page_preview": False},
-        timeout=20,
-        proxies=PROXIES,
-    )
+    for attempt in range(4):
+        try:
+            r = requests.post(
+                f"https://api.telegram.org/bot{BOT_TOKEN}/sendMessage",
+                json={"chat_id": CHAT_ID, "text": text},
+                timeout=20,
+                proxies=PROXIES,
+            )
+            if r.status_code == 200:
+                return True
+            if r.status_code == 429:
+                time.sleep(r.json().get("parameters", {}).get("retry_after", 5) + 1)
+                continue
+            print("tg status", r.status_code, r.text[:200])
+        except requests.RequestException as e:
+            print("tg error", e)
+        time.sleep(3 * (attempt + 1))
+    return False
 
 
 def main():
@@ -103,14 +115,17 @@ def main():
             new[p["token"]] = p
         time.sleep(random.uniform(2, 4))
 
+    sent = 0
     for t, p in new.items():
-        tg(f"📱 {p['title']}\n💰 {p['price_txt']}\n📍 {p['place']}\n"
-           f"https://divar.ir/v/{t}")
-        seen.add(t)
-        time.sleep(1)
+        ok = tg(f"📱 {p['title']}\n💰 {p['price_txt']}\n📍 {p['place']}\n"
+                f"https://divar.ir/v/{t}")
+        if ok:
+            seen.add(t)
+            sent += 1
+            json.dump(sorted(seen), open(SEEN_FILE, "w"))
+        time.sleep(3)
 
-    json.dump(sorted(seen), open(SEEN_FILE, "w"))
-    print("new:", len(new))
+    print("new:", len(new), "sent:", sent)
 
 
 if __name__ == "__main__":
