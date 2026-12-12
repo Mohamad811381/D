@@ -166,7 +166,7 @@ def divar_search(f, query, use_sort=True):
     if use_sort:
         form["sort"] = {"str": {"value": "sort_date"}}
     body = {
-        "city_ids": [f.get("city") or DEFAULT_CITY_ID],
+        "city_ids": [DEFAULT_CITY_ID],
         "pagination_data": {
             "@type": "type.googleapis.com/post_list.PaginationData",
             "page": 1, "layer_page": 1},
