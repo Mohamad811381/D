@@ -116,14 +116,15 @@ def main():
         time.sleep(random.uniform(2, 4))
 
     sent = 0
-    for t, p in new.items():
+    MAX_PER_RUN = 15
+    for t, p in list(new.items())[:MAX_PER_RUN]:
         ok = tg(f"📱 {p['title']}\n💰 {p['price_txt']}\n📍 {p['place']}\n"
                 f"https://divar.ir/v/{t}")
         if ok:
             seen.add(t)
             sent += 1
             json.dump(sorted(seen), open(SEEN_FILE, "w"))
-        time.sleep(3)
+        time.sleep(random.uniform(4, 7) if len(new) > 5 else random.uniform(2, 3))
 
     print("new:", len(new), "sent:", sent)
 
